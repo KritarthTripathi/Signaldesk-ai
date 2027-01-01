@@ -10,7 +10,7 @@ The worker selects the oldest available event under a tenant lock. A claim commi
 
 Rules recognize a bare “site” only in a bounded purchase/build phrase, so physical-site compounds (site visit, site office, site map) do not supply a web-service signal. This same rule baseline corroborates purchase intent in optional LLM mode. Authority matching treats straight and typographic apostrophes equivalently without altering evidence text. Negative authority and approval requirements take precedence; the baseline also corroborates model-proposed decision authority.
 
-Provider inference and validation happen outside the write transaction. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
+Provider inference and validation happen outside the write transaction. Optional schema-constrained decoding restricts evidence to short verbatim spans of the masked current inquiry and budget to the supported literal amount or null. Independent post-validation remains mandatory. Explicit rules can complete missing model facts; receipt metadata records completed field names without storing provider output. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
 
 ## Bounded conversation context
 

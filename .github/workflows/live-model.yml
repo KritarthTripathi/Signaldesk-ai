@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - signaldesk/config.py
       - signaldesk/domain.py
       - signaldesk/extraction.py
       - signaldesk/service.py
@@ -19,6 +20,9 @@ jobs:
       SIGNALDESK_LLM_URL: http://127.0.0.1:11434/v1
       SIGNALDESK_LLM_MODEL: qwen2.5:1.5b
       SIGNALDESK_LLM_KEY: local-ollama
+      SIGNALDESK_LLM_SCHEMA_MODE: strict
+      SIGNALDESK_LLM_TIMEOUT: "25"
+      SIGNALDESK_LLM_MAX_TOKENS: "320"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

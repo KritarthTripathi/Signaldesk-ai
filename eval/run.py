@@ -19,7 +19,10 @@ def run(mode="rules",output=Path("eval/results")):
         import os
         # Explicit trusted endpoint/model; no credentials required by local Ollama.
         base=Settings("sqlite:///unused",{"eval":{"operator":"synthetic-eval-operator","intake":"synthetic-eval-intake"}},
-            mode="llm",llm_url=os.environ["SIGNALDESK_LLM_URL"],llm_model=os.environ["SIGNALDESK_LLM_MODEL"],llm_key=os.getenv("SIGNALDESK_LLM_KEY",""))
+            mode="llm",llm_url=os.environ["SIGNALDESK_LLM_URL"],llm_model=os.environ["SIGNALDESK_LLM_MODEL"],llm_key=os.getenv("SIGNALDESK_LLM_KEY",""),
+            llm_schema_mode=os.getenv("SIGNALDESK_LLM_SCHEMA_MODE","json_object"),
+            llm_timeout=float(os.getenv("SIGNALDESK_LLM_TIMEOUT","12")),
+            llm_max_tokens=int(os.getenv("SIGNALDESK_LLM_MAX_TOKENS","320")))
     else:
         base=Settings("sqlite:///unused",{"eval":{"operator":"synthetic-eval-operator","intake":"synthetic-eval-intake"}})
     results=[];latencies=[]
@@ -71,6 +74,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--mode",choices=["rules","llm"],default="rules");p.add_argument("--output",type=Path,default=Path("eval/results"))
     p.add_argument("--strict",action="store_true",help="Fail on route, replay or audit regression")
     a=p.parse_args();r=run(a.mode,a.output);print(json.dumps({k:r[k] for k in ("mode","cases","correct","accuracy","provider_status","mean_ms","p95_ms","audit_ok","replay_ok")},indent=2))
-    if a.mode=="llm" and (not r["live_provider_status"].get("ok") or r["live_provider_status"].get("failed")): raise SystemExit("Live evaluation incomplete: inspect saved report")
+    if a.mode=="llm" and (not r["live_provider_status"].get("ok") or r["live_provider_status"].get("failed") or not r["replay_ok"] or not r["audit_ok"] or r["provider_status"].get("none")): raise SystemExit("Live evaluation incomplete: inspect saved report")
 
     if a.strict and (r["correct"] != r["cases"] or not r["replay_ok"] or not r["audit_ok"]): raise SystemExit("Evaluation regression: inspect saved report")

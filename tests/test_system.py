@@ -448,6 +448,68 @@ class ExtractionTests(unittest.TestCase):
         facts,meta=extract(HOT,cfg,transport=httpx.MockTransport(provider))
         self.assertEqual(meta["attempts"],2)
         self.assertEqual(facts.budget,"$6000")
+    def test_strict_schema_constrains_evidence_and_budget(self):
+        from signaldesk.extraction import response_format
+        message="Need automation. Budget $5000, no rush."
+        baseline=rule_extract(message)
+        fmt=response_format(message,baseline,"strict")
+        schema=fmt["json_schema"]["schema"]
+        self.assertEqual(fmt["type"],"json_schema")
+        self.assertTrue(fmt["json_schema"]["strict"])
+        self.assertEqual(schema["properties"]["budget"]["anyOf"][0]["enum"],["$5000"])
+        spans=schema["properties"]["evidence"]["items"]["enum"]
+        self.assertTrue(all(span in message for span in spans))
+        self.assertLessEqual(len(spans),24)
+        self.assertEqual(response_format(message,baseline,"json_object"),{"type":"json_object"})
+        question="How much does a landing page cost? $500?"
+        question_schema=response_format(question,rule_extract(question),"strict")["json_schema"]["schema"]
+        self.assertEqual(question_schema["properties"]["budget"],{"type":"null"})
+
+    def test_strict_retry_diagnostics_and_no_false_success(self):
+        cfg=Settings("sqlite:///unused",{"a":{"operator":"operator-token-one","intake":"intake-token-one"}},
+                     mode="llm",llm_schema_mode="strict",llm_timeout=25)
+        calls=[]
+        def provider(req):
+            body=json.loads(req.content);calls.append(body)
+            self.assertEqual(body["response_format"]["type"],"json_schema")
+            self.assertEqual(body["max_completion_tokens"],320)
+            facts=rule_extract("Need a website").model_dump()
+            facts["evidence"]=["invented evidence"]
+            return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(facts)}}]})
+        facts,meta=extract("Need a website",cfg,transport=httpx.MockTransport(provider))
+        self.assertEqual(meta["status"],"failed")
+        self.assertEqual(meta["errors"],["ungrounded_evidence"]*3)
+        self.assertIn("ungrounded_evidence",calls[1]["messages"][-1]["content"])
+        self.assertNotIn("invented evidence",json.dumps(calls[1]))
+
+    def test_explicit_budget_whole_amount_and_currency_suffix(self):
+        for msg,value in [("Budget $6000, ASAP","$6000"),("Budget USD 9000.","usd 9000"),
+                          ("Budget of 5000 euros. Within 10 days.","5000 euros"),
+                          ("Budget approx ₹75,000. Flexible.","₹75,000")]:
+            with self.subTest(msg=msg):
+                self.assertEqual(rule_extract(msg).budget,value)
+
+    def test_llm_completes_only_supported_omissions(self):
+        cfg=Settings("sqlite:///unused",{"a":{"operator":"operator-token-one","intake":"intake-token-one"}},mode="llm")
+        def provider(req):
+            facts={"service":"unknown","budget":None,"urgency":"unknown","authority":"unknown",
+                   "intent":"unknown","evidence":[]}
+            return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(facts)}}]})
+        facts,meta=extract(HOT,cfg,transport=httpx.MockTransport(provider))
+        self.assertEqual(meta["status"],"ok")
+        self.assertEqual(set(meta["baseline_completed"]),{"service","budget","urgency","authority","intent"})
+        self.assertEqual(decide(facts,True)[2],"booking_offered")
+        facts,meta=extract("Hello",cfg,transport=httpx.MockTransport(provider))
+        self.assertEqual(meta["baseline_completed"],[])
+        self.assertEqual(decide(facts,True)[2],"parked")
+
+    def test_llm_settings_reject_invalid_bounds(self):
+        cfg=Settings("sqlite:///unused",{"a":{"operator":"operator-token-one","intake":"intake-token-one"}},mode="llm")
+        for changes in ({"llm_schema_mode":"anything"},{"llm_timeout":31},{"llm_max_tokens":0},
+                        {"llm_timeout":25,"lease_seconds":60}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                replace(cfg,**changes)
+
     def test_config_rejects_reused_tokens(self):
         with self.assertRaises(ValueError):
             Settings("sqlite:///unused",{"a":{"operator":"same-token-long-enough","intake":"same-token-long-enough"}})

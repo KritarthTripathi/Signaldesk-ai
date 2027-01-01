@@ -8,7 +8,8 @@
 | Worker crash | Durable inbox lease expires and can be reclaimed | Lease recovery test |
 | Late worker commits | Rejected by fencing token and deadline | Stale worker test |
 | Processing exception | Bounded retry, then dead record | Dead-letter test |
-| Model malformed / timeout | Retry, then manual review | Mock transport tests |
+| Model malformed / timeout | Schema-constrained decoding where supported; bounded retry with safe diagnostic code, then manual review | Mock transport tests and live evaluation |
+| Model invents budget / evidence | Restrict strict-mode allowed values to source spans, verify post-response regardless of mode; exhausted retries fail the live gate | Grounding and schema regressions |
 | Ambiguous physical-site words | No web-service purchase signal for a bare site or site compounds such as site visit or site map | Contextual web request regression tests |
 | Typographic authority contractions or negated authority | Match equivalent apostrophe characters while retaining source evidence; negation and approval requirements prevent booking | Authority regression and mocked LLM corroboration tests |
 | Prompt injection phrases | Review before provider | Guard test |

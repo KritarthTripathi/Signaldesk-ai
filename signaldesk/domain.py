@@ -108,7 +108,7 @@ def rule_extract(message: str) -> Facts:
         ("app", r"mobile app|android|ios app") ] if has(pattern)), "unknown")
     budget = None
     if not re.search(_BUDGET_UNSET + r"|how much|what.*price|cost\?", t):
-        m = has(r"(?:₹|rs\.?\s*|inr\s*|usd\s*|\$)\s*\d[\d,.]*(?:\s*(?:k|lakh|lakhs))?")
+        m = has(r"(?<!\w)(?:₹|\$|€|£|(?:rs\.?|inr|usd|eur|gbp)\b)\s*\d+(?:[,.]\d+)*(?:\s*(?:k|lakhs?|crore))?|\b\d+(?:[,.]\d+)*(?:\s*(?:k|lakhs?|crore))?\s*(?:euros?|dollars?|rupees?|pounds?|inr|usd|eur|gbp)\b")
         if m: budget = m.group(0)
     # Negation comes before urgency/authority positives.
     urgency = "flexible" if has(_UNCERTAIN_URGENCY + r"|not urgent|no rush|next month|flexible|later this year") else "urgent" if has(r"asap|urgent|tomorrow|this week|within (?:[1-9]|1[0-4]) days|jaldi|is hafte") else "unknown"

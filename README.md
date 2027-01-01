@@ -110,6 +110,8 @@ No tenant selector is accepted from request bodies; token identity determines te
 
 Set `SIGNALDESK_MODE=llm`, `SIGNALDESK_LLM_URL`, `SIGNALDESK_LLM_MODEL`, and if necessary `SIGNALDESK_LLM_KEY`. Use an approved OpenAI-compatible endpoint, such as a local Ollama instance exposing its compatible API. Keep all secrets in environment variables. No hosted model is required for the default system.
 
+For providers supporting constrained JSON Schema decoding, set `SIGNALDESK_LLM_SCHEMA_MODE=strict`. The local-model CI uses this mode with bounded output and per-attempt timeouts. It restricts evidence to current-message spans and budgets to a verified literal amount; provider errors still fail the live gate. Rules-completed omissions are recorded separately in the event metadata.
+
 Rules mode and simulated delivery are separate concepts: real inference can be enabled while all outbound communication still remains simulated.
 
 ## Test and evaluate
@@ -123,7 +125,7 @@ node --test tests/test_queue_ui.cjs
 python -m eval.run --mode llm --output eval/live
 ```
 
-- **43 backend tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
+- **48 backend tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
 - **32 synthetic development scenarios:** see [measured report](eval/results/report.md) and [raw metrics](eval/results/metrics.json). 32/32 matched expected routes in this unchanged synthetic suite; this is not a production accuracy claim.
 - **20/20 conversation turns, 150/150 assertions** across six synthetic persisted scenarios; [conversation report](eval/results/conversations.md) and [raw results](eval/results/conversations.json). Both rules-mode evaluations are CI gates.
 - **3 UI regressions passed locally** (Node DOM harness): queue filtering, empty states and qualification detail. This is not full browser testing.
@@ -155,8 +157,8 @@ The walkthrough is a silent, captioned 96-second video generated from real HTTP 
 | docs/ | PRD, architecture, security, prompts, deployment, demo |
 | .github/workflows/ | SQLite/PostgreSQL CI and separate live evaluation |
 
-## Limitations and AI disclosure
+## Limitations and development disclosure
 
 The prototype lacks production IAM, enterprise secret management, encryption policies, rate limits, retention workflows, supervised identity merges, a real outbound adapter, and externally anchored audit hashes. Synthetic contact information is stored locally. See [security](docs/security.md).
 
-This repository was designed and generated with ChatGPT/Codex assistance, including implementation, documentation, tests and demo. The owner should personally review and understand the code and validate it in their target deployment environment before presenting or operating it. It is not an assertion of employment history or independent authorship.
+Development disclosure: the implementation, documentation, tests and demo were created with ChatGPT/Codex assistance; independently review and validate the system before presenting or operating it.

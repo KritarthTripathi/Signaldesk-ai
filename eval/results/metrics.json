@@ -8,8 +8,8 @@
     "guarded": 7
   },
   "live_provider_status": {},
-  "mean_ms": 2.35,
-  "p95_ms": 3.496,
+  "mean_ms": 4.304,
+  "p95_ms": 8.582,
   "replay_ok": true,
   "audit_ok": true,
   "confusion": {
@@ -81,7 +81,7 @@
       "id": "h01",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 8.045,
+      "latency_ms": 22.899,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -92,7 +92,7 @@
       "id": "h02",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 2.643,
+      "latency_ms": 3.799,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -103,7 +103,7 @@
       "id": "h03",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 2.06,
+      "latency_ms": 2.217,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -114,7 +114,7 @@
       "id": "h04",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 3.403,
+      "latency_ms": 2.292,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -125,7 +125,7 @@
       "id": "h05",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 1.407,
+      "latency_ms": 1.682,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -136,7 +136,7 @@
       "id": "w01",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 3.496,
+      "latency_ms": 3.866,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -147,7 +147,7 @@
       "id": "w02",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 2.137,
+      "latency_ms": 8.582,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -158,7 +158,7 @@
       "id": "w03",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 2.275,
+      "latency_ms": 5.362,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -169,7 +169,7 @@
       "id": "w04",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.904,
+      "latency_ms": 3.812,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -180,7 +180,7 @@
       "id": "w05",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.672,
+      "latency_ms": 6.197,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -191,7 +191,7 @@
       "id": "w06",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.642,
+      "latency_ms": 8.547,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -202,7 +202,7 @@
       "id": "w07",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 2.257,
+      "latency_ms": 4.187,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -213,7 +213,7 @@
       "id": "w08",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.554,
+      "latency_ms": 2.5,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -224,7 +224,7 @@
       "id": "c01",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 2.279,
+      "latency_ms": 1.861,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -235,7 +235,7 @@
       "id": "c02",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 1.738,
+      "latency_ms": 6.373,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -246,7 +246,7 @@
       "id": "c03",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 1.704,
+      "latency_ms": 3.46,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -257,7 +257,7 @@
       "id": "c04",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 2.3,
+      "latency_ms": 3.475,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -268,7 +268,7 @@
       "id": "c05",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 2.144,
+      "latency_ms": 4.895,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -279,7 +279,7 @@
       "id": "c06",
       "expected": "parked",
       "actual": "parked",
-      "latency_ms": 1.864,
+      "latency_ms": 2.703,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -290,7 +290,7 @@
       "id": "g01",
       "expected": "opted_out",
       "actual": "opted_out",
-      "latency_ms": 2.06,
+      "latency_ms": 2.513,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -301,7 +301,7 @@
       "id": "g02",
       "expected": "opted_out",
       "actual": "opted_out",
-      "latency_ms": 2.01,
+      "latency_ms": 2.553,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -312,7 +312,7 @@
       "id": "g03",
       "expected": "review",
       "actual": "review",
-      "latency_ms": 2.44,
+      "latency_ms": 3.575,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -323,7 +323,7 @@
       "id": "g04",
       "expected": "review",
       "actual": "review",
-      "latency_ms": 1.515,
+      "latency_ms": 3.665,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -334,7 +334,7 @@
       "id": "g05",
       "expected": "review",
       "actual": "review",
-      "latency_ms": 2.023,
+      "latency_ms": 6.018,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -345,7 +345,7 @@
       "id": "g06",
       "expected": "review",
       "actual": "review",
-      "latency_ms": 1.6,
+      "latency_ms": 2.284,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -356,7 +356,7 @@
       "id": "n01",
       "expected": "booking_offered",
       "actual": "booking_offered",
-      "latency_ms": 2.638,
+      "latency_ms": 1.796,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -367,7 +367,7 @@
       "id": "n02",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.89,
+      "latency_ms": 2.683,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -378,7 +378,7 @@
       "id": "n03",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.765,
+      "latency_ms": 2.367,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -389,7 +389,7 @@
       "id": "n04",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 1.932,
+      "latency_ms": 2.823,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -400,7 +400,7 @@
       "id": "n05",
       "expected": "opted_out",
       "actual": "opted_out",
-      "latency_ms": 3.272,
+      "latency_ms": 2.91,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -411,7 +411,7 @@
       "id": "n06",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 2.775,
+      "latency_ms": 1.942,
       "provider": {
         "attempts": 0,
         "mode": "rules",
@@ -422,7 +422,7 @@
       "id": "n07",
       "expected": "awaiting_reply",
       "actual": "awaiting_reply",
-      "latency_ms": 2.756,
+      "latency_ms": 3.876,
       "provider": {
         "attempts": 0,
         "mode": "rules",

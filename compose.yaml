@@ -21,6 +21,9 @@ services:
       SIGNALDESK_LLM_URL: ${SIGNALDESK_LLM_URL:-http://host.docker.internal:11434/v1}
       SIGNALDESK_LLM_MODEL: ${SIGNALDESK_LLM_MODEL:-qwen2.5:1.5b}
       SIGNALDESK_LLM_KEY: ${SIGNALDESK_LLM_KEY:-}
+      SIGNALDESK_LLM_SCHEMA_MODE: ${SIGNALDESK_LLM_SCHEMA_MODE:-json_object}
+      SIGNALDESK_LLM_TIMEOUT: ${SIGNALDESK_LLM_TIMEOUT:-12}
+      SIGNALDESK_LLM_MAX_TOKENS: ${SIGNALDESK_LLM_MAX_TOKENS:-320}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -35,6 +38,9 @@ services:
       SIGNALDESK_LLM_URL: ${SIGNALDESK_LLM_URL:-http://host.docker.internal:11434/v1}
       SIGNALDESK_LLM_MODEL: ${SIGNALDESK_LLM_MODEL:-qwen2.5:1.5b}
       SIGNALDESK_LLM_KEY: ${SIGNALDESK_LLM_KEY:-}
+      SIGNALDESK_LLM_SCHEMA_MODE: ${SIGNALDESK_LLM_SCHEMA_MODE:-json_object}
+      SIGNALDESK_LLM_TIMEOUT: ${SIGNALDESK_LLM_TIMEOUT:-12}
+      SIGNALDESK_LLM_MAX_TOKENS: ${SIGNALDESK_LLM_MAX_TOKENS:-320}
     depends_on:
       postgres: {condition: service_healthy}
     restart: unless-stopped
