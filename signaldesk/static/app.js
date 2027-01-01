@@ -38,8 +38,31 @@ $("login").addEventListener("submit",async e=>{e.preventDefault();token=$("token
 $("sample").onclick=()=>{$("email").value="founder-"+Math.random().toString(36).slice(2,7)+"@example.test";$("message").value="I am the founder. Need a chatbot, budget $6000, within 7 days."; $("consent").checked=true;};
 $("intake").addEventListener("submit",async e=>{e.preventDefault();$("submit").disabled=true;try{
   const event={event_id:crypto.randomUUID(),channel:$("channel").value,email:$("email").value||null,handle:$("handle").value||null,message:$("message").value,consent:$("consent").checked};
-  await api("/events",{method:"POST",body:JSON.stringify(event)});$("submission").textContent="Accepted. Waiting for worker…";
-  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,500));const state=await api("/events/"+event.channel+"/"+event.event_id);if(["done","dead"].includes(state.status)){$("submission").textContent=state.status==="done"?"Processed: "+state.result.route:"Processing failed";break;}}
+  await api("/events", {method: "POST", body: JSON.stringify(event)});
+  const receipt = event.channel + "/" + event.event_id;
+  const feedback = $("submission");
+  feedback.textContent = "Accepted. Checking receipt " + receipt;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    let state;
+    try {
+      state = await api("/events/" + receipt);
+    } catch (error) {
+      feedback.textContent = "Accepted. Status check failed for " + receipt + ". " + error.message;
+      return;
+    }
+    if (state.status === "done") {
+      feedback.textContent = "Processed: " + state.result.route + " · Receipt " + receipt;
+      break;
+    }
+    if (state.status === "dead") {
+      feedback.textContent = "Processing failed. Give the operator receipt " + receipt;
+      break;
+    }
+    if (attempt === 19) {
+      feedback.textContent = "Accepted and still " + state.status + ". Refresh the queue later. Receipt " + receipt;
+    }
+  }
   await refresh();
 }catch(err){report(err);}finally{$("submit").disabled=false;}});
 $("refresh").onclick=()=>refresh().catch(report);
