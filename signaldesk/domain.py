@@ -62,16 +62,26 @@ def guard(message: str):
         return "review"
     return None
 
+# A bare "site" is ambiguous. Require a purchase/build verb and a complete
+# site object, not a compound such as "site visit", "site office" or "site map".
+_WEB_REQUEST = (
+    r"\b(?:build|design|develop|create|make|launch|redesign|set up|need|want|require|purchase)"
+    r"\s+(?:(?:me|us)\s+)?(?:(?:a|an|the|my|our|your)\s+)?"
+    r"(?:new\s+)?(?:(?:business|company|online)\s+)?(?:web\s*)?site\b"
+    r"(?=\s*(?:[.!?,;:]|$)|\s+(?:for\b|from scratch\b))"
+)
+
 def rule_extract(message: str) -> Facts:
     t = message.casefold()
     evidence = []
+    web_request = re.search(_WEB_REQUEST, t)
     def has(pattern):
         m = re.search(pattern, t)
         if m: evidence.append(m.group(0))
         return m
     service = next((name for name, pattern in [
         ("chatbot", r"chat\s?bot|bot chahiye|conversational ai"),
-        ("web", r"website|web site|webs[iy]t|landing page|e-?commerce|site banana"),
+        ("web", _WEB_REQUEST + r"|website|web site|webs[iy]t|landing page|e-?commerce|site banana"),
         ("automation", r"automat\w*|workflow|integration"),
         ("analytics", r"analytics|dashboard|reporting|data pipeline"),
         ("app", r"mobile app|android|ios app") ] if has(pattern)), "unknown")
@@ -82,7 +92,16 @@ def rule_extract(message: str) -> Facts:
     # Negation comes before urgency/authority positives.
     urgency = "flexible" if has(r"not urgent|no rush|next month|flexible|later this year") else "urgent" if has(r"asap|urgent|tomorrow|this week|within (?:[1-9]|1[0-4]) days|jaldi|is hafte") else "unknown"
     authority = "other" if has(r"not (?:the )?(?:owner|founder|decision maker)|ask (?:my )?(?:boss|manager)|need approval") else "decision_maker" if has(r"i am (?:the |a )?(?:founder|owner|ceo)|i'm (?:the |a )?(?:founder|owner|ceo)|i own|i decide|main founder") else "unknown"
-    intent = "irrelevant" if has(r"\b(job|internship|student project|spam|free course|not interested)\b") else "purchase" if service != "unknown" and has(r"\b(need|want|hire|build|quote|purchase|require|chahiye|banana hai)\b") else "explore" if service != "unknown" or has(r"interested|pricing|tell me|explore") else "unknown"
+    if has(r"\b(job|internship|student project|spam|free course|not interested)\b"):
+        intent = "irrelevant"
+    elif service == "web" and web_request:
+        intent = "purchase"
+        if web_request.group(0) not in evidence:
+            evidence.append(web_request.group(0))
+    elif service != "unknown" and has(r"\b(need|want|hire|build|quote|purchase|require|chahiye|banana hai)\b"):
+        intent = "purchase"
+    else:
+        intent = "explore" if service != "unknown" or has(r"interested|pricing|tell me|explore") else "unknown"
     return Facts(service=service, budget=budget, urgency=urgency, authority=authority, intent=intent, evidence=evidence[:6])
 
 def decide(f: Facts, consent: bool, issue: str | None = None):

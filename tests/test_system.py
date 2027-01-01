@@ -173,6 +173,39 @@ class ExtractionTests(unittest.TestCase):
         f=rule_extract("I am not the founder, no rush, need a website")
         self.assertNotEqual(f.authority,"decision_maker")
         self.assertEqual(f.urgency,"flexible")
+    def test_contextual_web_purchase(self):
+        for message in (
+            "Can you build a site for me?",
+            "Could you design a new site for our business?",
+            "Please create a site for my shop.",
+            "Can you build me a site?",
+            "We need a company site.",
+            "Please develop a website for us.",
+            "We want a site from scratch.",
+        ):
+            with self.subTest(message=message):
+                facts=rule_extract(message)
+                self.assertEqual((facts.service,facts.intent),("web","purchase"))
+                self.assertEqual(decide(facts,True)[:3],("warm",45,"awaiting_reply"))
+                self.assertTrue(any("site" in span for span in facts.evidence))
+    def test_site_non_web_context(self):
+        for message in (
+            "We need a site visit tomorrow.",
+            "Can you build a site office?",
+            "Please design a site map.",
+            "We want a construction site.",
+            "The site inspection is tomorrow.",
+            "Looking for a job at the site.",
+        ):
+            with self.subTest(message=message):
+                facts=rule_extract(message)
+                self.assertEqual(facts.service,"unknown")
+                self.assertNotEqual(facts.intent,"purchase")
+                self.assertEqual(decide(facts,True)[2],"parked")
+    def test_website_irrelevance_overrides_purchase(self):
+        facts=rule_extract("I want to build a site for a student project.")
+        self.assertEqual(facts.intent,"irrelevant")
+        self.assertEqual(decide(facts,True)[2],"parked")
     def test_pii_mask(self):
         self.assertEqual(redact("Contact me at joe@example.test or @buyer"),"Contact me at [email] or [handle]")
     def test_grounding_repair(self):

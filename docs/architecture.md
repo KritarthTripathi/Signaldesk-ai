@@ -8,6 +8,8 @@ The operator or intake credential authenticates a configured tenant. A Pydantic 
 
 The worker selects the oldest available event under a tenant lock. A claim commits an attempt number, expiration and random lease token. Only the lease owner can finalize, and only before expiration. A slow/crashed worker is allowed to retry after expiration. Failed processing is requeued with exponential delay; after the configured retry limit the event is marked dead. Each tenant's inbox is serialized to preserve input ordering and consent transitions; this intentionally creates head-of-line blocking under repeated failures.
 
+Rules recognize a bare “site” only in a bounded purchase/build phrase, so physical-site compounds (site visit, site office, site map) do not supply a web-service signal. This same rule baseline corroborates purchase intent in optional LLM mode.
+
 Provider inference and validation happen outside the write transaction. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
 
 ## Persistence and consistency
