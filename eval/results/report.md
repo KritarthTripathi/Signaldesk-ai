@@ -2,7 +2,7 @@
 
 Mode: **rules** · 32/32 exact route matches (100.0%).
 
-Mean / p95 local end-to-end processing: 1.152 / 2.995 ms.
+Mean / p95 local end-to-end processing: 2.35 / 3.496 ms.
 Provider outcomes: {'ok': 25, 'guarded': 7}. Live provider calls: {}.
 Replay check: True. Audit-chain check: True.
 

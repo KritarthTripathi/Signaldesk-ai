@@ -12,6 +12,14 @@ Rules recognize a bare “site” only in a bounded purchase/build phrase, so ph
 
 Provider inference and validation happen outside the write transaction. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
 
+## Bounded conversation context
+
+After the finalization fence and identity lookup, a consented lead in awaiting_reply may carry previously stored structured facts forward for 24 hours since its last update. Only the current message is sent to the extraction provider; raw prior text is never reintroduced to inference. Explicit changes take precedence over old values. A different recognized service, explicit new project or refusal resets context. The baseline catches explicit switches even if a model misses them. Missing consent, safety/identity failures, provider failure and terminal or expired status disable carry. Every follow-up must have its own consent.
+
+The event receipt and hash-linked audit contain the context mode and names of carried or updated fields, not prior raw messages or contact values. The merge runs deterministically inside the fenced tenant write, without network inference.
+
+Normalized international phones (explicit leading +, 8–15 digits, optional formatting) join the existing identity key namespace; no schema migration is necessary. Equality is a synthetic matching mechanism, not verification of contact ownership. Events without a phone retain their original canonical digest, including across upgrades.
+
 Each worker rotates the first tenant on every polling cycle, including failed cycles. Each successful sweep attempts one event, one delivery and expiry per tenant. This reduces fixed-order latency bias without changing tenant FIFO or database locking; synchronous inference can still delay other tenants.
 
 ## Persistence and consistency

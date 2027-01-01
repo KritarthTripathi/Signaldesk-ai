@@ -18,8 +18,8 @@ from signaldesk.service import Service, Conflict, Missing
 from signaldesk.worker import drain_once
 
 HOT="I am the founder. Need a chatbot, budget $6000, within 7 days."
-def make_event(event_id="e1",email="contact@example.test",message=HOT,consent=True,channel="website",handle=None):
-    return LeadEvent(event_id=event_id,channel=channel,email=email,handle=handle,message=message,consent=consent)
+def make_event(event_id="e1",email="contact@example.test",message=HOT,consent=True,channel="website",handle=None,phone=None):
+    return LeadEvent(event_id=event_id,channel=channel,email=email,handle=handle,phone=phone,message=message,consent=consent)
 
 class EndToEnd(unittest.TestCase):
     def setUp(self):
@@ -80,6 +80,88 @@ class EndToEnd(unittest.TestCase):
         b=self.submit(make_event(channel="instagram",handle="lead_handle"))
         self.assertEqual(a["lead_id"],b["lead_id"])
         self.assertEqual(len(self.s.list_leads(self.tenant)),1)
+    def test_multiturn_phone_qualification_persists(self):
+        steps = [("Need a chatbot", 45), ("Budget $6000", 65), ("Within 7 days", 85), ("I'm the founder", 100)]
+        lid = None
+        for i, (message, score) in enumerate(steps):
+            if i == 2:
+                self.s = Service(self.settings); self.s.init()
+            event = make_event(f"turn-{i}", email=None, message=message,
+                               channel="website" if i == 0 else "instagram",
+                               phone="+1 (202) 555-0100" if i == 0 else "+12025550100")
+            r = self.submit(event)
+            lid = lid or r["lead_id"]
+            self.assertEqual(r["lead_id"], lid)
+            self.assertEqual(r["score"], score)
+            self.assertEqual(r["route"], "booking_offered" if score == 100 else "awaiting_reply")
+            self.assertEqual(r["qualification"]["mode"], "fresh" if i == 0 else "continued")
+            self.assertTrue(self.s.submit(self.tenant, event)["replay"])
+        d = self.s.detail(self.tenant,lid)
+        self.assertEqual(d["facts"], {"service":"chatbot","budget":"$6000","urgency":"urgent",
+                                     "authority":"decision_maker","intent":"purchase"})
+        self.assertTrue(d["contact"]["phone"])
+        self.assertNotIn("12025550100",json.dumps(d))
+        self.assertNotIn("12025550100",json.dumps(self.s.audit(self.tenant)))
+        self.assertTrue(self.s.audit(self.tenant)["chain"]["valid"])
+        self.assertEqual(len(self.s.list_leads(self.tenant)),1)
+        self.assertEqual(len([o for o in d["outbox"] if o["status"] == "pending"]),1)
+
+    def test_qualification_corrections_and_topic_reset(self):
+        first = self.submit(make_event(message="Need chatbot, $6000, ASAP"))
+        correction = self.submit(make_event("correction",message="Budget not approved. No rush. Just browsing."))
+        d = self.s.detail(self.tenant,first["lead_id"])
+        self.assertEqual(correction["score"],35)
+        self.assertEqual(d["facts"]["budget"],None)
+        self.assertEqual(d["facts"]["urgency"],"flexible")
+        self.assertEqual(d["facts"]["intent"],"explore")
+        self.submit(make_event("regain",message="Need chatbot, $6000, ASAP"))
+        reset = self.submit(make_event("switch",message="Need a website instead."))
+        self.assertEqual(reset["qualification"]["mode"],"reset")
+        self.assertEqual(reset["score"],45)
+        self.assertIsNone(self.s.detail(self.tenant,first["lead_id"])["facts"]["budget"])
+        dismissed = self.submit(make_event("dismiss",message="Not interested anymore."))
+        self.assertEqual(dismissed["route"],"parked")
+
+    def test_qualification_does_not_cross_consent_or_expiry(self):
+        first = self.submit(make_event(message="Need chatbot, $6000, ASAP"))
+        no = self.submit(make_event("no", message="I'm the founder", consent=False))
+        self.assertEqual(no["route"],"review")
+        self.assertEqual(no["qualification"]["mode"],"fresh")
+        next_ = self.submit(make_event("again",message="I'm the founder"))
+        self.assertEqual(next_["score"],15)
+        self.submit(make_event("new",message="Need chatbot, $6000, ASAP"))
+        with self.s.db.tx(self.tenant,write=True) as c:
+            self.s.db.execute(c,"UPDATE leads SET updated=? WHERE tenant=? AND id=?",
+                              (time.time()-25*3600,self.tenant,first["lead_id"]))
+        stale = self.submit(make_event("late",message="I'm the founder"))
+        self.assertEqual(stale["qualification"]["mode"],"fresh")
+        self.assertEqual(stale["score"],15)
+
+    def test_phone_conflict_and_tenant_scope(self):
+        a = self.submit(make_event("phone",email=None,phone="+12025550100"))
+        b = self.submit(make_event("email",email="distinct@example.test"))
+        collision = self.submit(make_event("collision",email="distinct@example.test",phone="+1 202 555 0100"))
+        self.assertEqual(collision["reason"],"identity_collision")
+        self.assertIsNone(collision["lead_id"])
+        isolated = self.submit(make_event("phone",email=None,phone="+12025550100"),self.other)
+        self.assertNotEqual(a["lead_id"],isolated["lead_id"])
+        self.submit(make_event("optout",email="distinct@example.test",phone="+12025550100",message="Unsubscribe"))
+        for lead in (a,b):
+            self.assertEqual(self.s.detail(self.tenant,lead["lead_id"])["status"],"opted_out")
+        self.assertEqual(self.s.detail(self.other,isolated["lead_id"])["status"],"booking_offered")
+
+    def test_legacy_phone_absent_replay(self):
+        from signaldesk.store import checksum, canonical
+        event = make_event()
+        self.submit(event)
+        payload = event.model_dump(exclude={"phone"})
+        with self.s.db.tx(self.tenant,write=True) as c:
+            self.s.db.execute(c,"UPDATE events SET digest=?,payload=? WHERE tenant=? AND channel=? AND event_id=?",
+                              (checksum(payload),canonical(payload),self.tenant,event.channel,event.event_id))
+        self.assertTrue(self.s.submit(self.tenant,event)["replay"])
+        with self.assertRaises(Conflict):
+            self.s.submit(self.tenant,make_event(phone="+12025550100"))
+
     def test_concurrent_accept(self):
         with ThreadPoolExecutor(max_workers=8) as pool:
             results=list(pool.map(lambda _:self.s.submit(self.tenant,make_event()),range(8)))
@@ -238,6 +320,36 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(c.get("/").status_code,200)
 
 class ExtractionTests(unittest.TestCase):
+    def test_model_cannot_retain_previous_topic_on_explicit_switch(self):
+        from signaldesk.domain import merge_qualification
+        previous=rule_extract("Need chatbot, $6000, ASAP")
+        mistaken=rule_extract("Need chatbot")
+        result, meta=merge_qualification(previous,mistaken,"Need a mobile app instead")
+        self.assertEqual(meta["mode"],"reset")
+        self.assertEqual(result.service,"app")
+        self.assertIsNone(result.budget)
+        self.assertEqual(decide(result,True)[1],45)
+
+    def test_model_cannot_override_explicit_negative_signals(self):
+        settings=Settings("sqlite:///unused",{"t":{"operator":"synthetic-operator","intake":"synthetic-intake"}},mode="llm")
+        def transport(req):
+            facts={"service":"chatbot","budget":None,"urgency":"unknown","authority":"unknown",
+                   "intent":"explore","evidence":["chatbot"]}
+            return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(facts)}}]})
+        facts,meta=extract("Not interested in chatbot. No rush. Need approval.",settings,transport=httpx.MockTransport(transport))
+        self.assertEqual(meta["status"],"ok")
+        self.assertEqual((facts.intent,facts.urgency,facts.authority),("irrelevant","flexible","other"))
+        self.assertEqual(decide(facts,True)[2],"parked")
+
+    def test_phone_normalization_and_masking(self):
+        from pydantic import ValidationError
+        event = make_event(email=None,phone="+1 (202) 555-0100")
+        self.assertEqual(event.identities(),["phone:+12025550100"])
+        self.assertEqual(redact("Call +12 345 678"),"Call [number]")
+        for phone in ("02025550100","+012345678","+1234567","+1234567890123456","+12025550100 ext 9"):
+            with self.subTest(phone=phone), self.assertRaises(ValidationError):
+                make_event(email=None,phone=phone)
+
     def test_negation(self):
         f=rule_extract("I am not the founder, no rush, need a website")
         self.assertNotEqual(f.authority,"decision_maker")
@@ -268,7 +380,7 @@ class ExtractionTests(unittest.TestCase):
         cfg=Settings("sqlite:///unused",{"a":{"operator":"operator-token-one","intake":"intake-token-one"}},mode="llm")
         for message,expected in [
             ("I’m the founder. Need chatbot, $3000, ASAP.","decision_maker"),
-            ("I’m not the founder. Need chatbot, $3000, ASAP.","unknown"),
+            ("I’m not the founder. Need chatbot, $3000, ASAP.","other"),
         ]:
             with self.subTest(message=message):
                 def provider(req):

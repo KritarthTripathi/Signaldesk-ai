@@ -37,6 +37,14 @@ def extract(message: str, settings: Settings, variant="v2", transport=None):
             for field, positive in [("authority", "decision_maker"), ("urgency", "urgent"), ("intent", "purchase")]:
                 if getattr(facts, field) == positive and getattr(baseline, field) != positive:
                     setattr(facts, field, "unknown")
+            # Explicit refusal and corrections are authoritative, even when a
+            # model returns a less specific value or omits the signal.
+            if baseline.intent == "irrelevant":
+                facts.intent = "irrelevant"
+            if baseline.urgency == "flexible":
+                facts.urgency = "flexible"
+            if baseline.authority == "other":
+                facts.authority = "other"
             return facts, {"mode": "llm", "status": "ok", "attempts": attempt,
                            "model": settings.llm_model, "usage": payload.get("usage", {}), "errors": errors}
         except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:

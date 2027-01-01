@@ -40,7 +40,23 @@ $("lead-status-filter").addEventListener("change",renderQueue);
 async function show(id){
   activeId=id;const d=await api("/leads/"+id);const area=$("detail");area.replaceChildren(el("h3","Lead "+id.slice(0,8)),el("p","Status: "+d.status.replaceAll("_"," ")+" · Consent: "+(d.consent?"yes":"no")));
   area.append(el("p","Service: "+d.facts.service+" · Budget: "+(d.facts.budget||"unknown")+" · Urgency: "+d.facts.urgency));
-  area.append(el("p","Score signals: "+Object.entries(d.reasons).map(([k,v])=>k+" "+v).join(" · ")));
+  area.append(el("p","Authority: "+d.facts.authority.replaceAll("_"," ")+" · Intent: "+d.facts.intent));
+  const contacts=Object.entries(d.contact).filter(([,present])=>present).map(([kind])=>kind);
+  area.append(el("p","Contact identifiers: "+(contacts.join(", ")||"none")+" (masked)"));
+  const signalTargets={service:25,budget:20,urgency:20,authority:15,intent:20};
+  const signals=el("div","","qualification-signals");
+  signals.append(el("h4","Qualification · "+d.score+"/100"));
+  for(const [name,max] of Object.entries(signalTargets)){
+    const points=d.reasons[name]||0;
+    const row=el("div","","signal-row");
+    row.append(el("span",name),el("span",points+"/"+max,points===max?"signal-complete":"muted"));
+    signals.append(row);
+  }
+  area.append(signals);
+  if(d.status==="awaiting_reply"){
+    const missing=Object.keys(signalTargets).filter(name=>(d.reasons[name]||0)<signalTargets[name]);
+    area.append(el("p","Next clarification: "+missing.join(", "),"muted"));
+  }
   area.append(el("p","Delivery: "+(d.outbox.map(o=>o.kind+" ("+o.status+")").join(", ")||"none")));
   if(d.booking)area.append(el("p","Simulated slot: "+d.booking.slot));
   async function act(path,body){try{await api(path,{method:"POST",body:JSON.stringify(body||{})});await refresh();await show(id);}catch(e){report(e);}}
@@ -49,9 +65,9 @@ async function show(id){
 }
 function report(e){$("submission").textContent=e.message;}
 $("login").addEventListener("submit",async e=>{e.preventDefault();token=$("token").value;$("token").value="";try{await refresh();}catch(err){token="";$("connection").textContent=err.message;}});
-$("sample").onclick=()=>{$("email").value="founder-"+Math.random().toString(36).slice(2,7)+"@example.test";$("message").value="I am the founder. Need a chatbot, budget $6000, within 7 days."; $("consent").checked=true;};
+$("sample").onclick=()=>{$("phone").value="";$("handle").value="";$("email").value="founder-"+Math.random().toString(36).slice(2,7)+"@example.test";$("message").value="I am the founder. Need a chatbot, budget $6000, within 7 days."; $("consent").checked=true;};
 $("intake").addEventListener("submit",async e=>{e.preventDefault();$("submit").disabled=true;try{
-  const event={event_id:crypto.randomUUID(),channel:$("channel").value,email:$("email").value||null,handle:$("handle").value||null,message:$("message").value,consent:$("consent").checked};
+  const event={event_id:crypto.randomUUID(),channel:$("channel").value,email:$("email").value||null,handle:$("handle").value||null,phone:$("phone").value||null,message:$("message").value,consent:$("consent").checked};
   await api("/events", {method: "POST", body: JSON.stringify(event)});
   const receipt = event.channel + "/" + event.event_id;
   const feedback = $("submission");
@@ -66,7 +82,11 @@ $("intake").addEventListener("submit",async e=>{e.preventDefault();$("submit").d
       return;
     }
     if (state.status === "done") {
-      feedback.textContent = "Processed: " + state.result.route + " · Receipt " + receipt;
+      const qualification=state.result.qualification;
+      const context=qualification?.mode==="continued"&&qualification.carried.length
+        ? " · Retained: "+qualification.carried.join(", ")
+        : qualification?.mode==="reset"?" · Qualification reset":"";
+      feedback.textContent = "Processed: " + state.result.route + context + " · Receipt " + receipt;
       break;
     }
     if (state.status === "dead") {

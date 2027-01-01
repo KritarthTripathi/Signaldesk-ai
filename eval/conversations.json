@@ -1,0 +1,34 @@
+[
+  {"id":"cross-channel-progress","phone":"+12025550100","turns":[
+    {"message":"Can you build a site for me?","route":"awaiting_reply","score":45,"mode":"fresh","facts":{"service":"web","intent":"purchase"}},
+    {"message":"Budget $6000","channel":"instagram","route":"awaiting_reply","score":65,"mode":"continued","facts":{"service":"web","budget":"$6000"}},
+    {"message":"Within 7 days","channel":"instagram","route":"awaiting_reply","score":85,"mode":"continued","facts":{"urgency":"urgent","budget":"$6000"}},
+    {"message":"I’m the founder","route":"booking_offered","score":100,"mode":"continued","facts":{"service":"web","budget":"$6000","urgency":"urgent","authority":"decision_maker","intent":"purchase"}}
+  ]},
+  {"id":"negative-corrections","turns":[
+    {"message":"Need a chatbot, $6000, ASAP.","route":"awaiting_reply","score":85,"mode":"fresh"},
+    {"message":"Budget not approved. No rush. Just browsing.","route":"awaiting_reply","score":35,"mode":"continued","facts":{"budget":null,"urgency":"flexible","intent":"explore"}},
+    {"message":"I am the founder","route":"awaiting_reply","score":50,"mode":"continued","facts":{"authority":"decision_maker","budget":null}},
+    {"message":"Need approval from my manager","route":"awaiting_reply","score":35,"mode":"continued","facts":{"authority":"other"}}
+  ]},
+  {"id":"topic-switch","turns":[
+    {"message":"Need a chatbot, $6000, ASAP.","route":"awaiting_reply","score":85,"mode":"fresh"},
+    {"message":"Need a mobile app instead.","route":"awaiting_reply","score":45,"mode":"reset","facts":{"service":"app","budget":null,"urgency":"unknown"}},
+    {"message":"I am the owner","route":"awaiting_reply","score":60,"mode":"continued","facts":{"authority":"decision_maker","budget":null}}
+  ]},
+  {"id":"consent-interruption","turns":[
+    {"message":"Need chatbot, $6000, ASAP.","route":"awaiting_reply","score":85,"mode":"fresh"},
+    {"message":"I am the founder","consent":false,"route":"review","score":15,"mode":"fresh","facts":{"service":"unknown","budget":null}},
+    {"message":"I am the founder","route":"parked","score":15,"mode":"fresh","facts":{"service":"unknown","budget":null}}
+  ]},
+  {"id":"terminal-suppression","turns":[
+    {"message":"Need chatbot, $6000, ASAP.","route":"awaiting_reply","score":85,"mode":"fresh"},
+    {"message":"Please unsubscribe","route":"opted_out","score":0,"mode":"fresh"},
+    {"message":"I am the founder. Need a chatbot, budget $6000, within 7 days.","route":"opted_out","score":100,"mode":"fresh"}
+  ]},
+  {"id":"explicit-new-project","turns":[
+    {"message":"Need a chatbot, $6000, ASAP.","route":"awaiting_reply","score":85,"mode":"fresh"},
+    {"message":"New project: need a chatbot.","route":"awaiting_reply","score":45,"mode":"reset","facts":{"budget":null,"urgency":"unknown"}},
+    {"message":"Changed my mind.","route":"parked","score":0,"mode":"reset","facts":{"intent":"irrelevant","service":"unknown"}}
+  ]}
+]

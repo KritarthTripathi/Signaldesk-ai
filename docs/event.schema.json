@@ -42,6 +42,19 @@
       "default": null,
       "title": "Handle"
     },
+    "phone": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Phone"
+    },
     "message": {
       "maxLength": 4000,
       "minLength": 1,

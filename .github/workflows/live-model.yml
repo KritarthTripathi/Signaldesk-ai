@@ -1,6 +1,14 @@
-name: Optional local-model evaluation
+name: Local-model evaluation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - signaldesk/domain.py
+      - signaldesk/extraction.py
+      - signaldesk/service.py
+      - eval/**
+      - .github/workflows/live-model.yml
 permissions:
   contents: read
 jobs:

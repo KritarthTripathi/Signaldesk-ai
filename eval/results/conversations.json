@@ -1,0 +1,482 @@
+{
+  "mode": "rules",
+  "scenarios": 6,
+  "turns": 20,
+  "turns_passed": 20,
+  "assertions": 150,
+  "assertions_passed": 150,
+  "audit_ok": true,
+  "qualification": "Synthetic development regression; not a holdout or live-model benchmark.",
+  "results": [
+    {
+      "scenario": "cross-channel-progress",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.intent": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "cross-channel-progress",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 65,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 65,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "cross-channel-progress",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.urgency": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "cross-channel-progress",
+      "turn": 4,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.budget": true,
+        "fact.urgency": true,
+        "fact.authority": true,
+        "fact.intent": true
+      },
+      "expected": {
+        "route": "booking_offered",
+        "score": 100,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "booking_offered",
+        "score": 100,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "negative-corrections",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "negative-corrections",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.budget": true,
+        "fact.urgency": true,
+        "fact.intent": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 35,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 35,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "negative-corrections",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.authority": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 50,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 50,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "negative-corrections",
+      "turn": 4,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.authority": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 35,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 35,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "topic-switch",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "topic-switch",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.budget": true,
+        "fact.urgency": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "reset"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "reset"
+      }
+    },
+    {
+      "scenario": "topic-switch",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.authority": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 60,
+        "mode": "continued"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 60,
+        "mode": "continued"
+      }
+    },
+    {
+      "scenario": "consent-interruption",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "consent-interruption",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "review",
+        "score": 15,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "review",
+        "score": 15,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "consent-interruption",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.service": true,
+        "fact.budget": true
+      },
+      "expected": {
+        "route": "parked",
+        "score": 15,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "parked",
+        "score": 15,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "terminal-suppression",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "terminal-suppression",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "opted_out",
+        "score": 0,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "opted_out",
+        "score": 0,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "terminal-suppression",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "opted_out",
+        "score": 100,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "opted_out",
+        "score": 100,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "explicit-new-project",
+      "turn": 1,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 85,
+        "mode": "fresh"
+      }
+    },
+    {
+      "scenario": "explicit-new-project",
+      "turn": 2,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.budget": true,
+        "fact.urgency": true
+      },
+      "expected": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "reset"
+      },
+      "actual": {
+        "route": "awaiting_reply",
+        "score": 45,
+        "mode": "reset"
+      }
+    },
+    {
+      "scenario": "explicit-new-project",
+      "turn": 3,
+      "checks": {
+        "processed": true,
+        "route": true,
+        "score": true,
+        "context_mode": true,
+        "same_identity": true,
+        "replay": true,
+        "fact.intent": true,
+        "fact.service": true
+      },
+      "expected": {
+        "route": "parked",
+        "score": 0,
+        "mode": "reset"
+      },
+      "actual": {
+        "route": "parked",
+        "score": 0,
+        "mode": "reset"
+      }
+    }
+  ]
+}

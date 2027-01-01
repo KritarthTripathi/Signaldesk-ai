@@ -3,11 +3,12 @@ import json
 import time
 import uuid
 from .config import Settings
-from .domain import LeadEvent, guard, decide
+from .domain import LeadEvent, Facts, guard, decide, merge_qualification
 from .extraction import extract
 from .store import DB, canonical, checksum
 
 SLOTS = ("demo-morning", "demo-afternoon")
+QUALIFICATION_WINDOW_HOURS = 24
 class Conflict(Exception): pass
 class Missing(Exception): pass
 
@@ -21,7 +22,7 @@ class Service:
         self.db.init(self.settings.tokens)
 
     def submit(self, tenant, event: LeadEvent):
-        payload = event.model_dump()
+        payload = event.model_dump(exclude={"phone"} if event.phone is None else set())  # preserve legacy replay digests
         digest = checksum(payload)
         with self.db.tx(tenant, write=True) as c:
             row = self.db.one(c, "SELECT digest,status,result FROM events WHERE tenant=? AND channel=? AND event_id=?",
@@ -120,6 +121,11 @@ class Service:
                 lid = next(iter(matched),uuid.uuid4().hex)
                 lead = self.db.one(c,"SELECT * FROM leads WHERE tenant=? AND id=?",(tenant,lid))
                 consent = event.consent
+                qualification = {"mode": "fresh", "carried": [], "updated": []}
+                if (lead and lead["status"] == "awaiting_reply" and lead["consent"] and consent and not issue
+                        and lead["updated"] > time.time() - QUALIFICATION_WINDOW_HOURS * 3600):
+                    previous = Facts.model_validate({**json.loads(lead["facts"]), "evidence": []})
+                    facts, qualification = merge_qualification(previous, facts, event.message)
                 label,score,status,weights = decide(facts,consent,issue)
                 if lead and lead["status"]=="opted_out":
                     status,consent="opted_out",False
@@ -142,10 +148,10 @@ class Service:
                 if status in {"booking_offered","awaiting_reply"}:
                     self.enqueue(c,tenant,lid,"booking_offer" if status=="booking_offered" else "clarification",row["digest"])
                 if status=="opted_out": self.suppress(c,tenant,lid)
-                result={"route":status,"lead_id":lid,"label":label,"score":score,"extraction":meta}
+                result={"route":status,"lead_id":lid,"label":label,"score":score,"extraction":meta,"qualification":qualification}
             self.db.execute(c,"""UPDATE events SET status='done',result=?,lease_token=NULL,lease_until=NULL
                 WHERE tenant=? AND channel=? AND event_id=?""",(canonical(result),tenant,event.channel,event.event_id))
-            self.db.audit(c,tenant,"event.processed",{"event_ref":row["digest"],"route":result["route"],"lead_id":result["lead_id"]})
+            self.db.audit(c,tenant,"event.processed",{"event_ref":row["digest"],"route":result["route"],"lead_id":result["lead_id"],"qualification":result.get("qualification",{"mode":"guarded"})})
         return True
 
     def cancel_pending(self,c,tenant,lid):
@@ -190,7 +196,8 @@ class Service:
             if not lead: raise Missing("Lead not found")
             for k in ("facts","reasons"): lead[k]=json.loads(lead[k])
             # No raw contacts returned from read APIs; only presence.
-            lead["contact"]={"email":bool(lead.pop("email")),"handle":bool(lead.pop("handle"))}
+            lead["contact"]={"email":bool(lead.pop("email")),"handle":bool(lead.pop("handle")),
+                             "phone":bool(self.db.one(c,"SELECT identity FROM identities WHERE tenant=? AND lead_id=? AND identity LIKE 'phone:%' LIMIT 1",(tenant,lid)))}
             lead["outbox"]=self.db.all(c,"SELECT kind,status,attempts FROM outbox WHERE tenant=? AND lead_id=?",(tenant,lid))
             lead["booking"]=self.db.one(c,"SELECT slot FROM bookings WHERE tenant=? AND lead_id=?",(tenant,lid))
         return lead
@@ -226,7 +233,7 @@ class Service:
             self.db.audit(c,tenant,"review.parked",{"lead_id":lid})
             return {"status":"parked"}
 
-    def expire(self,tenant,hours=24):
+    def expire(self,tenant,hours=QUALIFICATION_WINDOW_HOURS):
         with self.db.tx(tenant,write=True) as c:
             rows=self.db.all(c,"SELECT id FROM leads WHERE tenant=? AND status='awaiting_reply' AND updated<=?",(tenant,time.time()-hours*3600))
             for row in rows:

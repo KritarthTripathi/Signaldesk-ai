@@ -9,7 +9,8 @@ A small technology consultancy receives inbound inquiries from website forms and
 
 ## Must-have
 - Typed intake across two simulated channels and unique event keys.
-- Match repeated contact identities without silently merging conflicts.
+- Match normalized email, handle or international phone across channels without silently merging conflicts.
+- Accumulate explicit structured facts during a consented awaiting-reply conversation, with correction, topic and freshness limits.
 - Score purchase readiness from explicit service, budget, urgency, authority and intent.
 - Route hot leads to simulated booking, warm to clarification, cold to park, safety/consent issues to review/suppression.
 - Reject unauthenticated and cross-tenant reads; reject unauthorized operator actions.
