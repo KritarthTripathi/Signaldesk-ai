@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "service": {
+      "enum": [
+        "web",
+        "chatbot",
+        "automation",
+        "analytics",
+        "app",
+        "unknown"
+      ],
+      "title": "Service",
+      "type": "string"
+    },
+    "budget": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Budget"
+    },
+    "urgency": {
+      "enum": [
+        "urgent",
+        "flexible",
+        "unknown"
+      ],
+      "title": "Urgency",
+      "type": "string"
+    },
+    "authority": {
+      "enum": [
+        "decision_maker",
+        "other",
+        "unknown"
+      ],
+      "title": "Authority",
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "purchase",
+        "explore",
+        "irrelevant",
+        "unknown"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "service",
+    "budget",
+    "urgency",
+    "authority",
+    "intent",
+    "evidence"
+  ],
+  "title": "Facts",
+  "type": "object"
+}

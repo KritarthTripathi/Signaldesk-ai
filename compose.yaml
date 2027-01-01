@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: signaldesk
+      POSTGRES_USER: signaldesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - lead_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signaldesk -d signaldesk"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    build: .
+    environment:
+      SIGNALDESK_DB: ${SIGNALDESK_DB:?Set PostgreSQL connection URL}
+      SIGNALDESK_TOKENS: ${SIGNALDESK_TOKENS:?Set tenant credentials}
+      SIGNALDESK_MODE: ${SIGNALDESK_MODE:-rules}
+      SIGNALDESK_LLM_URL: ${SIGNALDESK_LLM_URL:-http://host.docker.internal:11434/v1}
+      SIGNALDESK_LLM_MODEL: ${SIGNALDESK_LLM_MODEL:-qwen2.5:1.5b}
+      SIGNALDESK_LLM_KEY: ${SIGNALDESK_LLM_KEY:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["python", "-m", "signaldesk.worker"]
+    environment:
+      SIGNALDESK_DB: ${SIGNALDESK_DB:?Set PostgreSQL connection URL}
+      SIGNALDESK_TOKENS: ${SIGNALDESK_TOKENS:?Set tenant credentials}
+      SIGNALDESK_MODE: ${SIGNALDESK_MODE:-rules}
+      SIGNALDESK_LLM_URL: ${SIGNALDESK_LLM_URL:-http://host.docker.internal:11434/v1}
+      SIGNALDESK_LLM_MODEL: ${SIGNALDESK_LLM_MODEL:-qwen2.5:1.5b}
+      SIGNALDESK_LLM_KEY: ${SIGNALDESK_LLM_KEY:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  lead_data:

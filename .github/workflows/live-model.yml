@@ -1,0 +1,33 @@
+name: Optional local-model evaluation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SIGNALDESK_LLM_URL: http://127.0.0.1:11434/v1
+      SIGNALDESK_LLM_MODEL: qwen2.5:1.5b
+      SIGNALDESK_LLM_KEY: local-ollama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .
+      - name: Start model
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec ollama ollama pull qwen2.5:1.5b
+      - run: python -m eval.run --mode llm --output eval/live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-model-evaluation
+          path: eval/live/

@@ -1,0 +1,30 @@
+# Architecture and decisions
+
+## Acceptance boundary
+
+The operator or intake credential authenticates a configured tenant. A Pydantic request bounds the channel, event key, message and identity fields. The event store commits a canonical payload digest and serialized event, then returns HTTP 202. A retry cannot create another inbox record. Changing a payload under the same key returns 409.
+
+## Processing boundary
+
+The worker selects the oldest available event under a tenant lock. A claim commits an attempt number, expiration and random lease token. Only the lease owner can finalize, and only before expiration. A slow/crashed worker is allowed to retry after expiration. Failed processing is requeued with exponential delay; after the configured retry limit the event is marked dead. Each tenant's inbox is serialized to preserve input ordering and consent transitions; this intentionally creates head-of-line blocking under repeated failures.
+
+Provider inference and validation happen outside the write transaction. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
+
+## Persistence and consistency
+
+SQLite uses BEGIN IMMEDIATE and WAL is not required for correctness; a single writer limits throughput. PostgreSQL uses a per-tenant row lock for all writes. Composite primary and foreign keys encode tenant ownership; query predicates always include tenant. Tenant rows serialize identity inserts, status transitions and booking uniqueness across workers. The schema initializer takes a PostgreSQL transaction advisory lock. A separate schema migration service/role should replace initializer DDL in production.
+
+## State model
+
+Queued -> processing -> done; processing -> queued on retry, or dead on exhaustion. An expired processing lease can be reclaimed; stale completion never mutates business data.
+
+CRM status is independent: review, awaiting_reply, booking_offered, parked, booked, opted_out. Booked remains booked for consented non-guarded inputs. Opted-out is terminal. Human operators may park review/awaiting leads; no arbitrary state-setting endpoint exists. A safety or consent change supersedes pending output. Identity collision is an event-level review without a merged lead. Booking capacity is unique per tenant/slot.
+
+Outbox pending -> simulated or cancelled. The simulator is a database-only transition under tenant lock. Pending output is deferred while any unresolved input could withdraw consent. Real providers need separately leased delivery, provider-managed idempotency, reconciliation of ambiguous results and verified consent.
+
+## Tradeoffs
+
+- No LLM orchestration framework needed: one extraction responsibility, deterministic workflow.
+- Rule corroboration favors precision over recall for high-intent leads.
+- Fixed worker polling and per-tenant FIFO minimize complexity at small scale. Larger workloads need partitions, backpressure, dead-letter operations and observability.
+- The audit chain detects accidental or partial changes but does not stop a privileged actor from replacing the whole chain.

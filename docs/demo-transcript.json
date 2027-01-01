@@ -1,0 +1,163 @@
+[
+  {
+    "title": "01 / System readiness",
+    "subtitle": "Live local API + separate worker; SQLite sandbox",
+    "data": {
+      "GET /ready": {
+        "database": "ready"
+      },
+      "GET /v1/summary": {
+        "leads": {},
+        "events": {},
+        "outbox": {},
+        "mode": "rules",
+        "delivery": "simulated",
+        "slots": [
+          "demo-morning",
+          "demo-afternoon"
+        ],
+        "tenant": "showcase"
+      }
+    }
+  },
+  {
+    "title": "02 / Intake and qualification",
+    "subtitle": "A real HTTP 202 queues a lead; worker assigns a score",
+    "data": {
+      "POST /v1/events": {
+        "status": "queued",
+        "replay": false,
+        "result": null
+      },
+      "GET event": {
+        "label": "hot",
+        "lead_id": "cc4cab2c99e146838bcf779721a8b52d",
+        "route": "booking_offered",
+        "score": 100
+      }
+    }
+  },
+  {
+    "title": "03 / Routing and safety",
+    "subtitle": "Uncertain leads clarify; injection attempts go to human review",
+    "data": {
+      "warm": {
+        "label": "warm",
+        "lead_id": "7a00c5a23ee447aeb7a805cacd3192cb",
+        "route": "awaiting_reply",
+        "score": 35
+      },
+      "cold": {
+        "label": "cold",
+        "lead_id": "82f88c5fcb72454ba7c43c7b6ae9a8cb",
+        "route": "parked",
+        "score": 0
+      },
+      "guarded": {
+        "label": "cold",
+        "lead_id": "ad9e2320ceb141a1b068c52596f76d98",
+        "route": "review",
+        "score": 0
+      }
+    }
+  },
+  {
+    "title": "04 / Idempotency",
+    "subtitle": "Exact replay reuses the original result; mutation conflicts",
+    "data": {
+      "exact replay": {
+        "status": "done",
+        "replay": true
+      },
+      "changed payload HTTP": 409,
+      "detail": "Event key already used with a different payload"
+    }
+  },
+  {
+    "title": "05 / Consultation booking",
+    "subtitle": "Reserved demo slot and durable simulated outbox",
+    "data": {
+      "booking": {
+        "slot": "demo-morning",
+        "simulated": true,
+        "replay": false
+      },
+      "outbox": [
+        {
+          "kind": "booking_offer",
+          "status": "simulated",
+          "attempts": 1
+        },
+        {
+          "kind": "booking_confirmation",
+          "status": "simulated",
+          "attempts": 1
+        }
+      ]
+    }
+  },
+  {
+    "title": "06 / Tenant and role boundaries",
+    "subtitle": "Cross-tenant reads are denied; intake credentials cannot list leads",
+    "data": {
+      "cross tenant HTTP": 404,
+      "body": {
+        "detail": "Lead not found"
+      },
+      "intake list HTTP": 403,
+      "detail": {
+        "detail": "Operator permission required"
+      }
+    }
+  },
+  {
+    "title": "07 / Consent withdrawal",
+    "subtitle": "Opt-out remains terminal even when the same identity sends a new inquiry",
+    "data": {
+      "first opt-out": {
+        "label": "cold",
+        "lead_id": "cc4cab2c99e146838bcf779721a8b52d",
+        "route": "opted_out",
+        "score": 0
+      },
+      "subsequent inquiry": {
+        "label": "hot",
+        "lead_id": "cc4cab2c99e146838bcf779721a8b52d",
+        "route": "opted_out",
+        "score": 100
+      }
+    }
+  },
+  {
+    "title": "08 / Audit and outcomes",
+    "subtitle": "Hash-chain verification and summary from the actual database",
+    "data": {
+      "audit": {
+        "valid": true,
+        "entries": 18,
+        "head": "aaf0a17b20bd46c54baccfccab09ef2f123b4484df2b288a12858495e27d6358"
+      },
+      "summary": {
+        "leads": {
+          "awaiting_reply": 1,
+          "opted_out": 1,
+          "parked": 1,
+          "review": 1
+        },
+        "events": {
+          "done": 6
+        },
+        "outbox": {
+          "simulated": 3
+        },
+        "mode": "rules",
+        "delivery": "simulated",
+        "slots": [
+          "demo-morning",
+          "demo-afternoon"
+        ],
+        "tenant": "showcase"
+      }
+    }
+  }
+]

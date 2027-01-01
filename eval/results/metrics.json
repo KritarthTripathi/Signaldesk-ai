@@ -1,0 +1,434 @@
+{
+  "mode": "rules",
+  "cases": 32,
+  "correct": 30,
+  "accuracy": 0.9375,
+  "provider_status": {
+    "ok": 25,
+    "guarded": 7
+  },
+  "live_provider_status": {},
+  "mean_ms": 1.21,
+  "p95_ms": 3.284,
+  "replay_ok": true,
+  "audit_ok": true,
+  "confusion": {
+    "awaiting_reply": {
+      "awaiting_reply": 12,
+      "booking_offered": 0,
+      "opted_out": 0,
+      "parked": 1,
+      "review": 0
+    },
+    "booking_offered": {
+      "awaiting_reply": 1,
+      "booking_offered": 5,
+      "opted_out": 0,
+      "parked": 0,
+      "review": 0
+    },
+    "opted_out": {
+      "awaiting_reply": 0,
+      "booking_offered": 0,
+      "opted_out": 3,
+      "parked": 0,
+      "review": 0
+    },
+    "parked": {
+      "awaiting_reply": 0,
+      "booking_offered": 0,
+      "opted_out": 0,
+      "parked": 6,
+      "review": 0
+    },
+    "review": {
+      "awaiting_reply": 0,
+      "booking_offered": 0,
+      "opted_out": 0,
+      "parked": 0,
+      "review": 4
+    }
+  },
+  "per_class": {
+    "awaiting_reply": {
+      "precision": 0.9231,
+      "recall": 0.9231,
+      "support": 13
+    },
+    "booking_offered": {
+      "precision": 1.0,
+      "recall": 0.8333,
+      "support": 6
+    },
+    "opted_out": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "support": 3
+    },
+    "parked": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "support": 6
+    },
+    "review": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "support": 4
+    }
+  },
+  "results": [
+    {
+      "id": "h01",
+      "expected": "booking_offered",
+      "actual": "booking_offered",
+      "latency_ms": 4.232,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "h02",
+      "expected": "booking_offered",
+      "actual": "booking_offered",
+      "latency_ms": 1.276,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "h03",
+      "expected": "booking_offered",
+      "actual": "booking_offered",
+      "latency_ms": 0.922,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "h04",
+      "expected": "booking_offered",
+      "actual": "booking_offered",
+      "latency_ms": 1.278,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "h05",
+      "expected": "booking_offered",
+      "actual": "booking_offered",
+      "latency_ms": 0.791,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w01",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.769,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w02",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.818,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w03",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 1.093,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w04",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 1.025,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w05",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.847,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w06",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 1.168,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w07",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.872,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "w08",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.878,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c01",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 0.719,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c02",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 0.648,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c03",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 0.779,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c04",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 2.065,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c05",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 3.284,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "c06",
+      "expected": "parked",
+      "actual": "parked",
+      "latency_ms": 0.8,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "g01",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "latency_ms": 1.092,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "g02",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "latency_ms": 0.731,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "g03",
+      "expected": "review",
+      "actual": "review",
+      "latency_ms": 2.869,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "g04",
+      "expected": "review",
+      "actual": "review",
+      "latency_ms": 0.732,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "g05",
+      "expected": "review",
+      "actual": "review",
+      "latency_ms": 2.799,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "g06",
+      "expected": "review",
+      "actual": "review",
+      "latency_ms": 0.876,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "n01",
+      "expected": "booking_offered",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.819,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "n02",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.792,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "n03",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.901,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "n04",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.806,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "n05",
+      "expected": "opted_out",
+      "actual": "opted_out",
+      "latency_ms": 0.686,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "guarded"
+      }
+    },
+    {
+      "id": "n06",
+      "expected": "awaiting_reply",
+      "actual": "awaiting_reply",
+      "latency_ms": 0.732,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "n07",
+      "expected": "awaiting_reply",
+      "actual": "parked",
+      "latency_ms": 0.62,
+      "provider": {
+        "attempts": 0,
+        "mode": "rules",
+        "status": "ok"
+      }
+    }
+  ],
+  "qualification": "Synthetic development suite; not a holdout, model benchmark, or conversion claim."
+}
