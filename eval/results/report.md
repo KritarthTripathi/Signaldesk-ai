@@ -1,22 +1,22 @@
 # Evaluation report
 
-Mode: **rules** · 31/32 exact route matches (96.9%).
+Mode: **rules** · 32/32 exact route matches (100.0%).
 
-Mean / p95 local end-to-end processing: 0.999 / 1.279 ms.
+Mean / p95 local end-to-end processing: 1.152 / 2.995 ms.
 Provider outcomes: {'ok': 25, 'guarded': 7}. Live provider calls: {}.
 Replay check: True. Audit-chain check: True.
 
 | Route | Precision | Recall | Support |
 |---|---:|---:|---:|
-| awaiting_reply | 92.9% | 100.0% | 13 |
-| booking_offered | 100.0% | 83.3% | 6 |
+| awaiting_reply | 100.0% | 100.0% | 13 |
+| booking_offered | 100.0% | 100.0% | 6 |
 | opted_out | 100.0% | 100.0% | 3 |
 | parked | 100.0% | 100.0% | 6 |
 | review | 100.0% | 100.0% | 4 |
 
 ## Mismatches
 
-- n01: expected booking_offered, got awaiting_reply.
+None on this suite.
 
 ## Limits
 

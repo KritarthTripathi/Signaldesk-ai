@@ -173,6 +173,41 @@ class ExtractionTests(unittest.TestCase):
         f=rule_extract("I am not the founder, no rush, need a website")
         self.assertNotEqual(f.authority,"decision_maker")
         self.assertEqual(f.urgency,"flexible")
+    def test_authority_apostrophe_variants(self):
+        for prefix in ("I'm", "I’m", "I‘m", "Iʼm", "I am"):
+            with self.subTest(prefix=prefix):
+                message=f"{prefix} the founder. Need chatbot, $3000, ASAP."
+                facts=rule_extract(message)
+                self.assertEqual(facts.authority,"decision_maker")
+                self.assertIn(f"{prefix} the founder".casefold(),facts.evidence)
+                self.assertTrue(all(span in message.casefold() for span in facts.evidence))
+                self.assertEqual(decide(facts,True)[:3],("hot",100,"booking_offered"))
+    def test_authority_negation_and_approval_precedence(self):
+        for prefix in (
+            "I’m not the founder",
+            "I'm not a founder",
+            "I’m not the CEO",
+            "Iʼm not the decision-maker",
+            "I’m the founder, but need approval",
+            "I'm the owner, but must ask my manager",
+        ):
+            with self.subTest(prefix=prefix):
+                facts=rule_extract(f"{prefix}. Need chatbot, $3000, ASAP.")
+                self.assertEqual(facts.authority,"other")
+                self.assertEqual(decide(facts,True)[:3],("warm",85,"awaiting_reply"))
+    def test_authority_corroborates_llm_with_typographic_evidence(self):
+        cfg=Settings("sqlite:///unused",{"a":{"operator":"operator-token-one","intake":"intake-token-one"}},mode="llm")
+        for message,expected in [
+            ("I’m the founder. Need chatbot, $3000, ASAP.","decision_maker"),
+            ("I’m not the founder. Need chatbot, $3000, ASAP.","unknown"),
+        ]:
+            with self.subTest(message=message):
+                def provider(req):
+                    facts=rule_extract(message).model_dump()
+                    facts["authority"]="decision_maker"
+                    return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(facts)}}]})
+                facts,meta=extract(message,cfg,transport=httpx.MockTransport(provider))
+                self.assertEqual((facts.authority,meta["status"],meta["attempts"]),(expected,"ok",1))
     def test_contextual_web_purchase(self):
         for message in (
             "Can you build a site for me?",

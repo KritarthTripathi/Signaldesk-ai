@@ -106,8 +106,8 @@ python -m eval.run
 python -m eval.run --mode llm --output eval/live
 ```
 
-- **27 automated tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
-- **32 synthetic development scenarios:** see [measured report](eval/results/report.md) and [raw metrics](eval/results/metrics.json). 31/32 matched expected routes; the remaining mismatch is retained, rather than changing labels to claim perfection.
+- **30 automated tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
+- **32 synthetic development scenarios:** see [measured report](eval/results/report.md) and [raw metrics](eval/results/metrics.json). 32/32 matched expected routes in this unchanged synthetic suite; this is not a production accuracy claim.
 - PostgreSQL tests are configured with a real PostgreSQL service in GitHub Actions; not executed in the local build environment. Live LLM evaluation is an optional manual workflow and has not been run here.
 - Evaluation uses development-authored synthetic cases, not independent holdout data; do not claim model accuracy, throughput, conversion lift or production SLA from it.
 

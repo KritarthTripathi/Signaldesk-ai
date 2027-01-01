@@ -91,7 +91,14 @@ def rule_extract(message: str) -> Facts:
         if m: budget = m.group(0)
     # Negation comes before urgency/authority positives.
     urgency = "flexible" if has(r"not urgent|no rush|next month|flexible|later this year") else "urgent" if has(r"asap|urgent|tomorrow|this week|within (?:[1-9]|1[0-4]) days|jaldi|is hafte") else "unknown"
-    authority = "other" if has(r"not (?:the )?(?:owner|founder|decision maker)|ask (?:my )?(?:boss|manager)|need approval") else "decision_maker" if has(r"i am (?:the |a )?(?:founder|owner|ceo)|i'm (?:the |a )?(?:founder|owner|ceo)|i own|i decide|main founder") else "unknown"
+    # Match typographic contractions without rewriting the source evidence.
+    # Negative authority or an explicit approval requirement still wins.
+    if has(r"\bnot\s+(?:(?:the|a|an)\s+)?(?:owner|founder|ceo|decision[ -]maker)\b|ask (?:my )?(?:boss|manager)|need approval"):
+        authority = "other"
+    elif has(r"\bi(?: am|['’‘ʼ]m)\s+(?:(?:the|a|an)\s+)?(?:founder|owner|ceo)\b|\bi own\b|\bi decide\b|\bmain founder\b"):
+        authority = "decision_maker"
+    else:
+        authority = "unknown"
     if has(r"\b(job|internship|student project|spam|free course|not interested)\b"):
         intent = "irrelevant"
     elif service == "web" and web_request:

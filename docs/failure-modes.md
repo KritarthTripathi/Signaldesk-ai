@@ -9,6 +9,7 @@
 | Processing exception | Bounded retry, then dead record | Dead-letter test |
 | Model malformed / timeout | Retry, then manual review | Mock transport tests |
 | Ambiguous physical-site words | No web-service purchase signal for a bare site or site compounds such as site visit or site map | Contextual web request regression tests |
+| Typographic authority contractions or negated authority | Match equivalent apostrophe characters while retaining source evidence; negation and approval requirements prevent booking | Authority regression and mocked LLM corroboration tests |
 | Prompt injection phrases | Review before provider | Guard test |
 | Identity collision | Manual review, no silent merge | Collision test |
 | Opt-out with pending messages | Cancel pending, prohibit later delivery | Consent tests |
