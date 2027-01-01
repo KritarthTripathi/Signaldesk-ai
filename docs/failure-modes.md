@@ -4,6 +4,7 @@
 |---|---|---|
 | Duplicate HTTP request | Same digest returns existing receipt | Concurrent replay tests |
 | Reused key / changed data | HTTP 409 | Conflict and API demo |
+| Sustained tenant backlog | Rotate the first tenant per cycle while retaining one event attempt per tenant | Two-tenant backlog regression |
 | Worker crash | Durable inbox lease expires and can be reclaimed | Lease recovery test |
 | Late worker commits | Rejected by fencing token and deadline | Stale worker test |
 | Processing exception | Bounded retry, then dead record | Dead-letter test |

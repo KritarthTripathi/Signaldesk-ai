@@ -12,6 +12,8 @@ Rules recognize a bare “site” only in a bounded purchase/build phrase, so ph
 
 Provider inference and validation happen outside the write transaction. A short final transaction reads the current lease, re-resolves identities, applies deterministic policy and writes the lead, audit and outbox together. The model never receives database credentials or tools. Identity lookup uses normalized contact keys; two existing leads linked by one input are not merged automatically.
 
+Each worker rotates the first tenant on every polling cycle, including failed cycles. Each successful sweep attempts one event, one delivery and expiry per tenant. This reduces fixed-order latency bias without changing tenant FIFO or database locking; synchronous inference can still delay other tenants.
+
 ## Persistence and consistency
 
 SQLite uses BEGIN IMMEDIATE and WAL is not required for correctness; a single writer limits throughput. PostgreSQL uses a per-tenant row lock for all writes. Composite primary and foreign keys encode tenant ownership; query predicates always include tenant. Tenant rows serialize identity inserts, status transitions and booking uniqueness across workers. The schema initializer takes a PostgreSQL transaction advisory lock. A separate schema migration service/role should replace initializer DDL in production.

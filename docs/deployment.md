@@ -6,6 +6,8 @@ Run the API and separate worker with the SQLite URL in .env.example. The databas
 
 The included demo satisfies the deployment-or-video approach without claiming a hosted instance.
 
+The worker rotates its starting tenant each cycle. This is process-local fairness, not a distributed scheduling or latency guarantee; slow inference can still delay a sweep.
+
 ## Durable PostgreSQL deployment using Compose
 
 Install Docker Engine/Desktop and Compose. Set a unique database password and distinct per-tenant role tokens in an untracked .env:

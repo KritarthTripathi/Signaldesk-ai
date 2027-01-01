@@ -13,6 +13,7 @@ from signaldesk.domain import LeadEvent, rule_extract, redact, decide
 from signaldesk.extraction import extract
 from signaldesk.api import create_app
 from signaldesk.service import Service, Conflict, Missing
+from signaldesk.worker import drain_once
 
 HOT="I am the founder. Need a chatbot, budget $6000, within 7 days."
 def make_event(event_id="e1",email="contact@example.test",message=HOT,consent=True,channel="website",handle=None):
@@ -40,6 +41,23 @@ class EndToEnd(unittest.TestCase):
         self.s.submit(t,event)
         self.assertTrue(self.s.process_one(t))
         return self.s.event(t,event.channel,event.event_id)["result"]
+    def test_worker_rotates_under_two_tenant_backlogs(self):
+        for tenant in (self.tenant, self.other):
+            for i in range(4):
+                self.s.submit(tenant,make_event(f"fair-{i}",f"fair-{i}@example.test"))
+        order=[]
+        original=self.s.process_one
+        def record(tenant):
+            order.append(tenant)
+            return original(tenant)
+        self.s.process_one=record
+        for start in range(3):
+            self.assertTrue(drain_once(self.s,start))
+        self.assertEqual(order,[self.tenant,self.other,self.other,self.tenant,self.tenant,self.other])
+        for tenant in (self.tenant,self.other):
+            for i in range(3):
+                self.assertEqual(self.s.event(tenant,"website",f"fair-{i}")["status"],"done")
+            self.assertEqual(self.s.event(tenant,"website","fair-3")["status"],"queued")
     def test_hot_and_booking(self):
         r=self.submit(make_event())
         self.assertEqual((r["label"],r["score"],r["route"]),("hot",100,"booking_offered"))
