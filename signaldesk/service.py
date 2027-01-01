@@ -242,7 +242,9 @@ class Service:
             return {"leads":counts("leads"),"events":counts("events"),"outbox":counts("outbox"),"mode":self.settings.mode,"delivery":"simulated"}
 
     def audit(self,tenant):
-        with self.db.tx(tenant) as c:
-            rows=self.db.all(c,"SELECT seq,at,action,data,prev,digest FROM audit WHERE tenant=? ORDER BY seq DESC LIMIT 100",(tenant,))
-            for r in rows:r["data"]=json.loads(r["data"])
-        return {"chain":self.db.verify(tenant),"entries":rows}
+        rows=self.db.audit_rows(tenant)
+        chain=self.db.verify_rows(tenant,rows)
+        # Return the most recent 100 entries from the same snapshot. Keep
+        # the original serialized data intact until hashing is complete.
+        recent=[{**r,"data":json.loads(r["data"])} for r in reversed(rows[-100:])]
+        return {"chain":chain,"entries":recent}

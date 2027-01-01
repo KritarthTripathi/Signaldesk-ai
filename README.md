@@ -15,7 +15,7 @@ SignalDesk converts unstructured website and simulated Instagram inquiries into 
 - Extraction uses a deterministic baseline or an optional OpenAI-compatible LLM. Structured model output and literal evidence are validated; booking-critical signals require deterministic corroboration.
 - SQLite is a zero-cost development mode; PostgreSQL is a separate supported implementation path, with integration tests configured for CI and a persistent Compose deployment.
 - Simulated delivery is recorded through a durable outbox; booking reserves one of two unique demo slots.
-- Hash-chained audit records expose tampering, within the limits of an unanchored database chain.
+- Hash-chained audit records expose tampering, within the limits of an unanchored database chain. Audit verification and the latest 100 displayed records share one tenant-scoped database snapshot.
 
 ## Quick start (no model or cloud account)
 
@@ -106,7 +106,7 @@ python -m eval.run
 python -m eval.run --mode llm --output eval/live
 ```
 
-- **30 automated tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
+- **34 automated tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
 - **32 synthetic development scenarios:** see [measured report](eval/results/report.md) and [raw metrics](eval/results/metrics.json). 32/32 matched expected routes in this unchanged synthetic suite; this is not a production accuracy claim.
 - PostgreSQL tests are configured with a real PostgreSQL service in GitHub Actions; not executed in the local build environment. Live LLM evaluation is an optional manual workflow and has not been run here.
 - Evaluation uses development-authored synthetic cases, not independent holdout data; do not claim model accuracy, throughput, conversion lift or production SLA from it.

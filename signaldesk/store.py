@@ -111,9 +111,17 @@ class DB:
         self.execute(c, "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
                      (tenant, seq, at, action, canonical(data), prior, digest))
 
-    def verify(self, tenant):
+    def audit_rows(self, tenant):
+        # One SELECT is one consistent statement snapshot on both SQLite
+        # and PostgreSQL, including PostgreSQL's default READ COMMITTED mode.
         with self.tx(tenant) as c:
-            rows = self.all(c, "SELECT * FROM audit WHERE tenant=? ORDER BY seq", (tenant,))
+            return self.all(c, "SELECT seq,at,action,data,prev,digest FROM audit WHERE tenant=? ORDER BY seq", (tenant,))
+
+    def verify(self, tenant):
+        return self.verify_rows(tenant, self.audit_rows(tenant))
+
+    def verify_rows(self, tenant, rows):
+        """Verify the complete, ordered snapshot without reading the database again."""
         prior = "0" * 64
         for seq, row in enumerate(rows, 1):
             if row["seq"] != seq or row["prev"] != prior or row["digest"] != checksum(

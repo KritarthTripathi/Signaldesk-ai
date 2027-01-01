@@ -15,7 +15,8 @@
 | Identity collision | Manual review, no silent merge | Collision test |
 | Opt-out with pending messages | Cancel pending, prohibit later delivery | Consent tests |
 | Concurrent booking requests | Tenant transaction and unique slot | Slot conflict test |
-| Corrupted audit record | Verification fails | Tamper test |
+| Concurrent audit append | Displayed entries and verification are computed from one complete tenant-scoped statement snapshot | Deterministic interleaved writer regression |
+| Corrupted audit record | Full-chain verification fails even if corruption predates the 100-entry display window | Tamper and older-entry regression tests |
 | Database inaccessible | Readiness 503; accepted data recoverable on DB restore | Readiness implementation; outage not fault-injected |
 
 No external delivery is made. Retrying an actual third-party API would require provider deduplication and reconciliation, which is out of scope.

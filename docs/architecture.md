@@ -18,6 +18,10 @@ Each worker rotates the first tenant on every polling cycle, including failed cy
 
 SQLite uses BEGIN IMMEDIATE and WAL is not required for correctness; a single writer limits throughput. PostgreSQL uses a per-tenant row lock for all writes. Composite primary and foreign keys encode tenant ownership; query predicates always include tenant. Tenant rows serialize identity inserts, status transitions and booking uniqueness across workers. The schema initializer takes a PostgreSQL transaction advisory lock. A separate schema migration service/role should replace initializer DDL in production.
 
+## Audit read consistency
+
+The audit endpoint reads the complete ordered tenant chain in one SQL statement, then verifies its hashes and projects the newest 100 entries from the same materialized rows. This provides statement-level snapshot consistency in SQLite and PostgreSQL without locking out writers to perform hashing. A concurrent append becomes visible on the next read, not halfway through verification. The public response remains newest-first with a complete-chain count and head. Whole-chain verification still takes time and memory proportional to chain length; production retention and authenticated checkpoints require additional design.
+
 ## State model
 
 Queued -> processing -> done; processing -> queued on retry, or dead on exhaustion. An expired processing lease can be reclaimed; stale completion never mutates business data.

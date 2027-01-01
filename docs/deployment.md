@@ -29,7 +29,7 @@ Use a PostgreSQL connection URL from your chosen provider and use TLS settings r
 
 The optional Vercel adapter is api/index.py. It rejects SQLite to prevent accidental ephemeral persistence. The example vercel.json routes API/UI requests to that entrypoint. This adapter is a starting configuration, not an asserted verified Vercel deployment: check the platform's current Python ASGI routing and package support, provision variables and run smoke tests before exposing a URL. Run the durable worker as a separate continuously running container or managed worker using the same PostgreSQL URL and tenant configuration. Do not rely on serverless background tasks for delivery.
 
-Smoke test: unauthenticated leads request -> 401; intake -> 202; worker -> done; repeat -> replay; other tenant -> 404; restart worker -> queued event processed; audit -> valid. Check secrets, CORS, TLS, inbound authentication and log access. Reverse proxy should enforce request size/rate limits.
+Smoke test: unauthenticated leads request -> 401; intake -> 202; worker -> done; repeat -> replay; other tenant -> 404; restart worker -> queued event processed; audit -> valid. For a nonempty audit response, verify that a valid chain's head equals the newest displayed entry's digest, its count is at least the number of displayed entries, and no more than 100 entries are returned. A concurrent append may appear only on the next refresh. Check secrets, CORS, TLS, inbound authentication and log access. Reverse proxy should enforce request size/rate limits.
 
 ## Live inference
 

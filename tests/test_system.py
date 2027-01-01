@@ -5,6 +5,8 @@ import time
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from unittest.mock import patch
 from dataclasses import replace
 import httpx
 from fastapi.testclient import TestClient
@@ -151,6 +153,55 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(r["route"],"awaiting_reply")
         self.assertEqual(self.s.expire(self.tenant,0),1)
         self.assertEqual(self.s.detail(self.tenant,r["lead_id"])["status"],"parked")
+    def test_audit_snapshot_during_concurrent_append(self):
+        self.s.submit(self.tenant,make_event("before"))
+        writer=Service(self.settings)
+        original_tx=self.s.db.tx
+        appended=False
+        @contextmanager
+        def interleave(tenant=None,write=False):
+            nonlocal appended
+            with original_tx(tenant,write) as c:
+                yield c
+            # Commit a real independent write after the first read has closed.
+            # The old two-query implementation verifies a different chain here.
+            if tenant==self.tenant and not write and not appended:
+                appended=True
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(writer.submit,self.tenant,make_event("during")).result(timeout=20)
+        with patch.object(self.s.db,"tx",interleave):
+            snapshot=self.s.audit(self.tenant)
+        self.assertTrue(appended)
+        self.assertTrue(snapshot["chain"]["valid"])
+        self.assertEqual(snapshot["chain"]["entries"],1)
+        self.assertEqual(len(snapshot["entries"]),1)
+        self.assertEqual(snapshot["entries"][0]["digest"],snapshot["chain"]["head"])
+        fresh=self.s.audit(self.tenant)
+        self.assertEqual(fresh["chain"]["entries"],2)
+        self.assertEqual(fresh["entries"][0]["digest"],fresh["chain"]["head"])
+        self.assertNotEqual(fresh["chain"]["head"],snapshot["chain"]["head"])
+    def test_audit_recent_window_verifies_full_tenant_chain(self):
+        with self.s.db.tx(self.tenant,write=True) as c:
+            for i in range(105):
+                self.s.db.audit(c,self.tenant,"test.entry",{"index":i})
+        with self.s.db.tx(self.other,write=True) as c:
+            self.s.db.audit(c,self.other,"other.entry",{})
+        snapshot=self.s.audit(self.tenant)
+        self.assertTrue(snapshot["chain"]["valid"])
+        self.assertEqual(snapshot["chain"]["entries"],105)
+        self.assertEqual([r["seq"] for r in snapshot["entries"]],list(range(105,5,-1)))
+        self.assertEqual(snapshot["entries"][0]["digest"],snapshot["chain"]["head"])
+        self.assertEqual(snapshot["entries"][-1]["data"],{"index":5})
+        self.assertNotIn("tenant",snapshot["entries"][0])
+        self.assertEqual(self.s.audit(self.other)["chain"]["entries"],1)
+        with self.s.db.tx(self.tenant,write=True) as c:
+            self.s.db.execute(c,"UPDATE audit SET action='tampered' WHERE tenant=? AND seq=1",(self.tenant,))
+        tampered=self.s.audit(self.tenant)
+        self.assertEqual(tampered["chain"],{"valid":False,"entries":105,"first_invalid":1})
+        self.assertEqual(tampered["entries"],snapshot["entries"])
+        self.assertTrue(self.s.audit(self.other)["chain"]["valid"])
+    def test_empty_audit_snapshot(self):
+        self.assertEqual(self.s.audit(self.tenant),{"chain":{"valid":True,"entries":0,"head":"0"*64},"entries":[]})
     def test_audit_tamper(self):
         self.submit(make_event())
         self.assertTrue(self.s.audit(self.tenant)["chain"]["valid"])
