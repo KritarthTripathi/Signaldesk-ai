@@ -123,7 +123,7 @@ node --test tests/test_queue_ui.cjs
 python -m eval.run --mode llm --output eval/live
 ```
 
-- **42 backend tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
+- **43 backend tests passed locally** on SQLite, including real API and database operations, cross-tenant isolation, concurrent replay, lease recovery, stale worker fencing, opt-out, booking conflicts, audit tampering, plus mocked LLM failures.
 - **32 synthetic development scenarios:** see [measured report](eval/results/report.md) and [raw metrics](eval/results/metrics.json). 32/32 matched expected routes in this unchanged synthetic suite; this is not a production accuracy claim.
 - **20/20 conversation turns, 150/150 assertions** across six synthetic persisted scenarios; [conversation report](eval/results/conversations.md) and [raw results](eval/results/conversations.json). Both rules-mode evaluations are CI gates.
 - **3 UI regressions passed locally** (Node DOM harness): queue filtering, empty states and qualification detail. This is not full browser testing.

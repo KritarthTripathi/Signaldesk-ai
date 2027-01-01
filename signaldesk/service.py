@@ -197,7 +197,7 @@ class Service:
             for k in ("facts","reasons"): lead[k]=json.loads(lead[k])
             # No raw contacts returned from read APIs; only presence.
             lead["contact"]={"email":bool(lead.pop("email")),"handle":bool(lead.pop("handle")),
-                             "phone":bool(self.db.one(c,"SELECT identity FROM identities WHERE tenant=? AND lead_id=? AND identity LIKE 'phone:%' LIMIT 1",(tenant,lid)))}
+                             "phone":bool(self.db.one(c,"SELECT identity FROM identities WHERE tenant=? AND lead_id=? AND identity LIKE ? LIMIT 1",(tenant,lid,"phone:%")))}
             lead["outbox"]=self.db.all(c,"SELECT kind,status,attempts FROM outbox WHERE tenant=? AND lead_id=?",(tenant,lid))
             lead["booking"]=self.db.one(c,"SELECT slot FROM bookings WHERE tenant=? AND lead_id=?",(tenant,lid))
         return lead

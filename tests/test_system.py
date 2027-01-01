@@ -150,6 +150,19 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(self.s.detail(self.tenant,lead["lead_id"])["status"],"opted_out")
         self.assertEqual(self.s.detail(self.other,isolated["lead_id"])["status"],"booking_offered")
 
+    def test_api_phone_presence_is_scoped_and_masked(self):
+        with TestClient(create_app(self.settings)) as c:
+            headers={"Authorization":"Bearer operator-token-alpha"}
+            events=[make_event("phone-api",email=None,phone="+12025550100"),
+                    make_event("email-api",email="email-only@example.test")]
+            for event, expected in zip(events,(True,False)):
+                self.assertEqual(c.post("/v1/events",headers=headers,json=event.model_dump()).status_code,202)
+                self.assertTrue(self.s.process_one(self.tenant))
+                lid=self.s.event(self.tenant,event.channel,event.event_id)["result"]["lead_id"]
+                response=c.get("/v1/leads/"+lid,headers=headers)
+                self.assertEqual(response.status_code,200)
+                self.assertIs(response.json()["contact"]["phone"],expected)
+                self.assertNotIn("12025550100",response.text)
     def test_legacy_phone_absent_replay(self):
         from signaldesk.store import checksum, canonical
         event = make_event()
