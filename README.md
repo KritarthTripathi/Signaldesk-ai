@@ -39,7 +39,7 @@ set -a; source .env; set +a
 python -m signaldesk.worker
 ```
 
-Open <http://127.0.0.1:8000>, enter your **operator token**, load a synthetic example, and queue the inquiry. Inspect lead scores and simulated bookings; verify the decision audit. API reference: <http://127.0.0.1:8000/docs>.
+Open <http://127.0.0.1:8000>, enter your **operator token**, load a synthetic example, and queue the inquiry. Filter the lead queue by status (the selection persists across refreshes), inspect lead scores and simulated bookings, and verify the decision audit. API reference: <http://127.0.0.1:8000/docs>.
 
 ### Example ingestion
 

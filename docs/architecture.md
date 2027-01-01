@@ -22,6 +22,10 @@ CRM status is independent: review, awaiting_reply, booking_offered, parked, book
 
 Outbox pending -> simulated or cancelled. The simulator is a database-only transition under tenant lock. Pending output is deferred while any unresolved input could withdraw consent. Real providers need separately leased delivery, provider-managed idempotency, reconciliation of ambiguous results and verified consent.
 
+## Operator queue
+
+The status filter operates on the currently authenticated queue response already returned by the API. Refreshing replaces the cached rows while preserving the selected status. The visible count and distinct empty states describe the filtered response; tenant scoping remains enforced by the backend.
+
 ## Tradeoffs
 
 - No LLM orchestration framework needed: one extraction responsibility, deterministic workflow.

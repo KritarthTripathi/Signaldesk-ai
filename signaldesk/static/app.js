@@ -1,6 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let token="", activeId=null;
+let queueLeads=[];
 function el(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
 async function api(path,options={}){
   if(!token)throw new Error("Connect with an operator token first.");
@@ -14,8 +15,20 @@ async function refresh(){
   $("total").textContent=sum(s.leads);$("hot").textContent=s.leads.booking_offered||0;
   $("review").textContent=s.leads.review||0;$("queued").textContent=(s.events.queued||0)+(s.events.processing||0);
   $("connection").textContent="Connected · "+s.tenant+" · "+s.mode;
-  const data=await api("/leads");$("rows").replaceChildren();
-  if(!data.length){const tr=el("tr","");const td=el("td","No leads yet.");td.colSpan=5;tr.append(td);$("rows").append(tr);}
+  queueLeads=await api("/leads");
+  $("lead-status-filter").disabled=false;
+  renderQueue();
+}
+function renderQueue(){
+  const status=$("lead-status-filter").value;
+  const data=status==="all"?queueLeads:queueLeads.filter(lead=>lead.status===status);
+  $("rows").replaceChildren();
+  $("queue-count").textContent=`Showing ${data.length} of ${queueLeads.length} leads`;
+  if(!data.length){
+    const tr=el("tr","");
+    const td=el("td",queueLeads.length?"No leads match this status. Choose All statuses to reset.":"No leads yet. Queue an inquiry to get started.");
+    td.colSpan=5;tr.append(td);$("rows").append(tr);
+  }
   for(const l of data){
     const tr=el("tr","");tr.append(el("td",l.id.slice(0,8)));
     const intent=el("td","");intent.append(el("span",l.label,"pill "+l.label));tr.append(intent);
@@ -23,6 +36,7 @@ async function refresh(){
     const cell=el("td","");const b=el("button","Inspect","secondary");b.onclick=()=>show(l.id).catch(report);cell.append(b);tr.append(cell);$("rows").append(tr);
   }
 }
+$("lead-status-filter").addEventListener("change",renderQueue);
 async function show(id){
   activeId=id;const d=await api("/leads/"+id);const area=$("detail");area.replaceChildren(el("h3","Lead "+id.slice(0,8)),el("p","Status: "+d.status.replaceAll("_"," ")+" · Consent: "+(d.consent?"yes":"no")));
   area.append(el("p","Service: "+d.facts.service+" · Budget: "+(d.facts.budget||"unknown")+" · Urgency: "+d.facts.urgency));
